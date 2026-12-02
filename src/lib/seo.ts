@@ -38,7 +38,7 @@ const pages: Record<string, Pick<SeoMetadata, 'title' | 'description'>> = {
   },
   '/classes': {
     title: 'Yoga Classes in Hikkaduwa, Sri Lanka | Lanka Yoga Ayurveda',
-    description: 'View the current weekly yoga class timetable, teachers, class lengths and booking options in Hikkaduwa.'
+    description: 'See the daily yoga schedule in Hikkaduwa, with morning and evening practice, class lengths, and booking.'
   },
   '/treatments': {
     title: 'Ayurveda Treatments in Hikkaduwa, Sri Lanka | Lanka Yoga Ayurveda',
@@ -63,6 +63,13 @@ function absoluteImage(image?: string): string {
   if (!image) return defaultImage;
   if (/^https?:\/\//i.test(image)) return image;
   return `${siteUrl}${image.startsWith('/') ? '' : '/'}${image}`;
+}
+
+function searchTitle(name: string, placeLabel = ''): string {
+  const clean = name.replace(/\s+/g, ' ').trim();
+  const placed = !placeLabel || /hikkaduwa|sri lanka/i.test(clean) ? clean : `${clean} ${placeLabel}`.trim();
+  const branded = `${placed} | ${siteName}`;
+  return branded.length <= 70 ? branded : placed;
 }
 
 function result(
@@ -100,7 +107,7 @@ export function getSeoMetadata(pathname: string, content: SeoContent): SeoMetada
     );
     if (program) {
       return result(stayPath(program), {
-        title: program.seoTitle || `${program.title} in Hikkaduwa, Sri Lanka | ${siteName}`,
+        title: program.seoTitle || searchTitle(program.title, 'in Hikkaduwa, Sri Lanka'),
         description: program.seoDescription || program.summary,
         image: program.image,
         imageAlt: program.imageAlt || program.title
@@ -116,7 +123,7 @@ export function getSeoMetadata(pathname: string, content: SeoContent): SeoMetada
     );
     if (item) {
       return result(classPath(item), {
-        title: item.seoTitle || `${item.name} Yoga Class in Hikkaduwa | ${siteName}`,
+        title: item.seoTitle || searchTitle(/class/i.test(item.name) ? item.name : `${item.name} Yoga Class`, 'in Hikkaduwa'),
         description: item.seoDescription || item.description,
         image: item.image,
         imageAlt: item.alt || item.name
@@ -132,7 +139,7 @@ export function getSeoMetadata(pathname: string, content: SeoContent): SeoMetada
     );
     if (item) {
       return result(treatmentPath(item), {
-        title: item.seoTitle || `${item.name} in Hikkaduwa, Sri Lanka | ${siteName}`,
+        title: item.seoTitle || searchTitle(item.name, 'in Hikkaduwa, Sri Lanka'),
         description: item.seoDescription || item.description,
         image: item.image,
         imageAlt: item.alt || item.name
@@ -149,7 +156,7 @@ export function getSeoMetadata(pathname: string, content: SeoContent): SeoMetada
     if (post) {
       const slug = post.slug || post.id;
       return result(`/journal/${slug}`, {
-        title: post.seoTitle || `${post.title} | ${siteName}`,
+        title: post.seoTitle || searchTitle(post.title, ''),
         description: post.seoDescription || post.excerpt,
         image: post.image,
         imageAlt: post.imageAlt || post.title,
